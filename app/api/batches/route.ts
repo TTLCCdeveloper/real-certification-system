@@ -47,6 +47,9 @@ export async function POST(request: NextRequest) {
     const course = await prisma.course.findUnique({ where: { id: courseId } });
     if (!course) return badRequest("Course not found");
 
+    const existing = await prisma.batch.findUnique({ where: { batch_code } });
+    if (existing) return badRequest(`Batch code "${batch_code}" is already in use`);
+
     const batch = await prisma.batch.create({
       data: {
         batch_code,
