@@ -1,12 +1,18 @@
 "use client";
 
 import { signIn } from "@/lib/auth-client";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export default function LoginPage() {
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const error = searchParams.get("error");
+
   async function handleGoogleSignIn() {
     await signIn.social({
       provider: "google",
       callbackURL: "/dashboard",
+      errorCallbackURL: "/unauthorized",
     });
   }
 
@@ -23,6 +29,15 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {/* Error message */}
+        {error && (
+          <div className="rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-400 text-center">
+            {error === "unauthorized"
+              ? "You don't have access to this system."
+              : "Something went wrong. Please try again."}
+          </div>
+        )}
+
         {/* Google Sign In Button */}
         <button
           onClick={handleGoogleSignIn}
@@ -33,6 +48,14 @@ export default function LoginPage() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }
 

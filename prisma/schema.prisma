@@ -62,3 +62,10 @@ model verification {
   createdAt  DateTime?
   updatedAt  DateTime?
 }
+
+model member {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  role      String   @default("member")
+  createdAt DateTime @default(now())
+}
