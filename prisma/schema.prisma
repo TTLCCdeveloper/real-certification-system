@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -14,18 +8,18 @@ datasource db {
 }
 
 model user {
-  id            String        @id
-  name          String
-  email         String        @unique
-  emailVerified Boolean
-  image         String?
-  createdAt     DateTime
-  updatedAt     DateTime
-  sessions      session[]
-  accounts      account[]
-  batches_created       batch[]       @relation("batch_created_by")
-  certificates_created  certificate[] @relation("certificate_created_by")
-  certificates_updated  certificate[] @relation("certificate_updated_by")
+  id                   String        @id
+  name                 String
+  email                String        @unique
+  emailVerified        Boolean
+  image                String?
+  createdAt            DateTime
+  updatedAt            DateTime
+  accounts             account[]
+  batches_created      batch[]       @relation("batch_created_by")
+  certificates_created certificate[] @relation("certificate_created_by")
+  certificates_updated certificate[] @relation("certificate_updated_by")
+  sessions             session[]
 }
 
 model session {
@@ -45,7 +39,6 @@ model account {
   accountId             String
   providerId            String
   userId                String
-  user                  user      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -55,6 +48,7 @@ model account {
   password              String?
   createdAt             DateTime
   updatedAt             DateTime
+  user                  user      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model verification {
@@ -73,35 +67,23 @@ model member {
   createdAt DateTime @default(now())
 }
 
-// ─── Domain Models ────────────────────────────────────────────────────────────
-
-enum Decision {
-  PASS
-  FAIL
-}
-
-enum SignatoryType {
-  COURSE
-  INSTITUTIONAL
-}
-
 model course {
-  id                 String      @id @default(cuid())
-  name               String
-  school_of_origin   String
-  instructor         String
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
-  signatories        signatory[]
-  batches            batch[]
+  id               String      @id @default(cuid())
+  name             String
+  school_of_origin String
+  instructor       String
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  batches          batch[]
+  signatories      signatory[]
 }
 
 model signatory {
-  id        String        @id @default(cuid())
-  title     String
-  type      SignatoryType
-  courseId  String
-  course    course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id       String        @id @default(cuid())
+  title    String
+  type     SignatoryType
+  courseId String
+  course   course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
 
 model batch {
@@ -112,9 +94,9 @@ model batch {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   courseId     String
-  course       course        @relation(fields: [courseId], references: [id])
   createdById  String?
-  createdBy    user?         @relation("batch_created_by", fields: [createdById], references: [id], onDelete: SetNull)
+  course       course        @relation(fields: [courseId], references: [id])
+  createdBy    user?         @relation("batch_created_by", fields: [createdById], references: [id])
   certificates certificate[]
 }
 
@@ -129,17 +111,27 @@ model certificate {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   batchId          String
-  batch            batch     @relation(fields: [batchId], references: [id])
   createdById      String?
-  createdBy        user?     @relation("certificate_created_by", fields: [createdById], references: [id], onDelete: SetNull)
   updatedById      String?
-  updatedBy        user?     @relation("certificate_updated_by", fields: [updatedById], references: [id], onDelete: SetNull)
+  batch            batch     @relation(fields: [batchId], references: [id])
+  createdBy        user?     @relation("certificate_created_by", fields: [createdById], references: [id])
+  updatedBy        user?     @relation("certificate_updated_by", fields: [updatedById], references: [id])
 }
 
 model audit_log {
   id          String   @id @default(cuid())
   action      String
   description String
-  actor       String   // stored email — survives user deletion
+  actor       String
   createdAt   DateTime @default(now())
+}
+
+enum Decision {
+  PASS
+  FAIL
+}
+
+enum SignatoryType {
+  COURSE
+  INSTITUTIONAL
 }

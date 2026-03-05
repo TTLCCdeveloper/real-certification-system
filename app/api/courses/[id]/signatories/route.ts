@@ -43,10 +43,10 @@ export async function POST(request: NextRequest, { params }: Params) {
     if (!course) return notFound("Course not found");
 
     const body = await request.json();
-    const { name, title, type } = body;
+    const { title, type } = body;
 
-    if (!name || !title || !type) {
-      return badRequest("name, title and type (COURSE | INSTITUTIONAL) are required");
+    if (!title || !type) {
+      return badRequest("title and type (COURSE | INSTITUTIONAL) are required");
     }
 
     if (type !== "COURSE" && type !== "INSTITUTIONAL") {
@@ -54,12 +54,12 @@ export async function POST(request: NextRequest, { params }: Params) {
     }
 
     const signatory = await prisma.signatory.create({
-      data: { name, title, type, courseId: id },
+      data: { title, type, courseId: id },
     });
 
     await writeAuditLog({
       action: "CREATE_SIGNATORY",
-      description: `Added ${type} signatory "${name}" to course "${course.name}"`,
+      description: `Added ${type} signatory "${title}" to course "${course.name}"`,
       actorEmail: session!.user.email,
     });
 

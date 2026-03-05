@@ -40,7 +40,24 @@ export async function POST(request: NextRequest) {
     }
 
     const course = await prisma.course.create({
-      data: { name, school_of_origin, instructor },
+      data: {
+        name,
+        school_of_origin,
+        instructor,
+        signatories: {
+          create: [
+            {
+              title: `Dean, ${school_of_origin}`,
+              type: "COURSE",
+            },
+            {
+              title: "Director, Technology Transfer, Licensing and Commercialization Center",
+              type: "INSTITUTIONAL",
+            },
+          ],
+        },
+      },
+      include: { signatories: true },
     });
 
     await writeAuditLog({

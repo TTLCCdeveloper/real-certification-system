@@ -24,14 +24,13 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (!existing) return notFound("Signatory not found");
 
     const body = await request.json();
-    const { name, title, type } = body;
+    const { title, type } = body;
 
     if (type && type !== "COURSE" && type !== "INSTITUTIONAL") {
       return badRequest("type must be COURSE or INSTITUTIONAL");
     }
 
     const incoming = {
-      ...(name && { name }),
       ...(title && { title }),
       ...(type && { type }),
     };
@@ -42,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
     await writeAuditLog({
       action: "UPDATE_SIGNATORY",
-      description: `Updated signatory "${existing.name}": ${diff}`,
+      description: `Updated signatory "${existing.title}": ${diff}`,
       actorEmail: session!.user.email,
     });
 
@@ -66,7 +65,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
 
     await writeAuditLog({
       action: "DELETE_SIGNATORY",
-      description: `Deleted signatory "${existing.name}"`,
+      description: `Deleted signatory "${existing.title}"`,
       actorEmail: session!.user.email,
     });
 
