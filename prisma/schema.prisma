@@ -14,15 +14,18 @@ datasource db {
 }
 
 model user {
-  id            String    @id
+  id            String        @id
   name          String
-  email         String    @unique
+  email         String        @unique
   emailVerified Boolean
   image         String?
   createdAt     DateTime
   updatedAt     DateTime
   sessions      session[]
   accounts      account[]
+  batches_created       batch[]       @relation("batch_created_by")
+  certificates_created  certificate[] @relation("certificate_created_by")
+  certificates_updated  certificate[] @relation("certificate_updated_by")
 }
 
 model session {
@@ -68,4 +71,75 @@ model member {
   email     String   @unique
   role      String   @default("member")
   createdAt DateTime @default(now())
+}
+
+// ─── Domain Models ────────────────────────────────────────────────────────────
+
+enum Decision {
+  PASS
+  FAIL
+}
+
+enum SignatoryType {
+  COURSE
+  INSTITUTIONAL
+}
+
+model course {
+  id                 String      @id @default(cuid())
+  name               String
+  school_of_origin   String
+  instructor         String
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  signatories        signatory[]
+  batches            batch[]
+}
+
+model signatory {
+  id        String        @id @default(cuid())
+  title     String
+  type      SignatoryType
+  courseId  String
+  course    course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model batch {
+  id           String        @id @default(cuid())
+  batch_code   String        @unique
+  start_date   DateTime
+  end_date     DateTime
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  courseId     String
+  course       course        @relation(fields: [courseId], references: [id])
+  createdById  String?
+  createdBy    user?         @relation("batch_created_by", fields: [createdById], references: [id], onDelete: SetNull)
+  certificates certificate[]
+}
+
+model certificate {
+  id               String    @id @default(cuid())
+  first_names      String
+  last_name        String
+  national_id      String?
+  mark             Int
+  decision         Decision?
+  certificate_code String    @unique
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  batchId          String
+  batch            batch     @relation(fields: [batchId], references: [id])
+  createdById      String?
+  createdBy        user?     @relation("certificate_created_by", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById      String?
+  updatedBy        user?     @relation("certificate_updated_by", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model audit_log {
+  id          String   @id @default(cuid())
+  action      String
+  description String
+  actor       String   // stored email — survives user deletion
+  createdAt   DateTime @default(now())
 }
