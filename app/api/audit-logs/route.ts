@@ -12,14 +12,26 @@ export async function GET(request: NextRequest) {
     const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
     const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") ?? "50")));
     const skip = (page - 1) * limit;
+    const q = searchParams.get("q")?.trim() ?? "";
+
+    const where = q
+      ? {
+          OR: [
+            { actor: { contains: q, mode: "insensitive" as const } },
+            { action: { contains: q, mode: "insensitive" as const } },
+            { description: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {};
 
     const [logs, total] = await prisma.$transaction([
       prisma.audit_log.findMany({
+        where,
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
       }),
-      prisma.audit_log.count(),
+      prisma.audit_log.count({ where }),
     ]);
 
     return ok({
