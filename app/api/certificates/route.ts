@@ -50,9 +50,9 @@ export async function POST(request: NextRequest) {
     const batch = await prisma.batch.findUnique({ where: { id: batchId } });
     if (!batch) return badRequest("Batch not found");
 
-    // Auto-generate certificate_code: batch_code + 3-digit sequence
+    // Auto-generate certificate_code: {batch_code}/{3-digit sequence}
     const count = await prisma.certificate.count({ where: { batchId } });
-    const certificate_code = `${batch.batch_code}${String(count + 1).padStart(3, "0")}`;
+    const certificate_code = `${batch.batch_code}/${String(count + 1).padStart(3, "0")}`;
 
     const certificate = await prisma.certificate.create({
       data: {
