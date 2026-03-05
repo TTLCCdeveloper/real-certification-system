@@ -4,6 +4,7 @@ import {
   getRequiredSession,
   requireAdmin,
   writeAuditLog,
+  diffFields,
   ok,
   notFound,
   badRequest,
@@ -47,18 +48,21 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     const existing = await prisma.course.findUnique({ where: { id } });
     if (!existing) return notFound("Course not found");
 
-    const course = await prisma.course.update({
-      where: { id },
-      data: {
-        ...(name && { name }),
-        ...(school_of_origin && { school_of_origin }),
-        ...(instructor && { instructor }),
-      },
+    const incoming = {
+      ...(name && { name }),
+      ...(school_of_origin && { school_of_origin }),
+      ...(instructor && { instructor }),
+    };
+
+    const course = await prisma.course.update({ where: { id }, data: incoming });
+
+    const diff = diffFields(existing, incoming, {
+      school_of_origin: "school of origin",
     });
 
     await writeAuditLog({
       action: "UPDATE_COURSE",
-      description: `Updated course "${course.name}"`,
+      description: `Updated course "${existing.name}": ${diff}`,
       actorEmail: session!.user.email,
     });
 

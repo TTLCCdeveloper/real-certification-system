@@ -4,6 +4,7 @@ import {
   getRequiredSession,
   requireAdmin,
   writeAuditLog,
+  diffFields,
   ok,
   notFound,
   badRequest,
@@ -57,21 +58,28 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       return badRequest("decision must be PASS or FAIL");
     }
 
+    const incoming = {
+      ...(first_names && { first_names }),
+      ...(last_name && { last_name }),
+      ...(national_id !== undefined && { national_id }),
+      ...(mark !== undefined && { mark: Number(mark) }),
+      ...(decision !== undefined && { decision: decision ?? null }),
+    };
+
     const certificate = await prisma.certificate.update({
       where: { id },
-      data: {
-        ...(first_names && { first_names }),
-        ...(last_name && { last_name }),
-        ...(national_id !== undefined && { national_id }),
-        ...(mark !== undefined && { mark: Number(mark) }),
-        ...(decision !== undefined && { decision: decision ?? null }),
-        updatedById: session!.user.id, // always from session
-      },
+      data: { ...incoming, updatedById: session!.user.id },
+    });
+
+    const diff = diffFields(existing, incoming, {
+      first_names: "first names",
+      last_name: "last name",
+      national_id: "national ID",
     });
 
     await writeAuditLog({
       action: "UPDATE_CERTIFICATE",
-      description: `Updated certificate "${certificate.certificate_code}" for ${certificate.first_names} ${certificate.last_name}`,
+      description: `Updated certificate "${existing.certificate_code}" for ${existing.first_names} ${existing.last_name}: ${diff}`,
       actorEmail: session!.user.email,
     });
 

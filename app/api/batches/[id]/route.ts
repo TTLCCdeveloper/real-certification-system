@@ -4,6 +4,7 @@ import {
   getRequiredSession,
   requireAdmin,
   writeAuditLog,
+  diffFields,
   ok,
   notFound,
   badRequest,
@@ -48,19 +49,25 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     const body = await request.json();
     const { batch_code, start_date, end_date, courseId } = body;
 
-    const batch = await prisma.batch.update({
-      where: { id },
-      data: {
-        ...(batch_code && { batch_code }),
-        ...(start_date && { start_date: new Date(start_date) }),
-        ...(end_date && { end_date: new Date(end_date) }),
-        ...(courseId && { courseId }),
-      },
+    const incoming = {
+      ...(batch_code && { batch_code }),
+      ...(start_date && { start_date: new Date(start_date) }),
+      ...(end_date && { end_date: new Date(end_date) }),
+      ...(courseId && { courseId }),
+    };
+
+    const batch = await prisma.batch.update({ where: { id }, data: incoming });
+
+    const diff = diffFields(existing, incoming, {
+      batch_code: "batch code",
+      start_date: "start date",
+      end_date: "end date",
+      courseId: "course",
     });
 
     await writeAuditLog({
       action: "UPDATE_BATCH",
-      description: `Updated batch "${batch.batch_code}"`,
+      description: `Updated batch "${existing.batch_code}": ${diff}`,
       actorEmail: session!.user.email,
     });
 

@@ -4,6 +4,7 @@ import {
   getRequiredSession,
   requireAdmin,
   writeAuditLog,
+  diffFields,
   ok,
   notFound,
   badRequest,
@@ -29,18 +30,19 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       return badRequest("type must be COURSE or INSTITUTIONAL");
     }
 
-    const signatory = await prisma.signatory.update({
-      where: { id },
-      data: {
-        ...(name && { name }),
-        ...(title && { title }),
-        ...(type && { type }),
-      },
-    });
+    const incoming = {
+      ...(name && { name }),
+      ...(title && { title }),
+      ...(type && { type }),
+    };
+
+    const signatory = await prisma.signatory.update({ where: { id }, data: incoming });
+
+    const diff = diffFields(existing, incoming);
 
     await writeAuditLog({
       action: "UPDATE_SIGNATORY",
-      description: `Updated signatory "${signatory.name}"`,
+      description: `Updated signatory "${existing.name}": ${diff}`,
       actorEmail: session!.user.email,
     });
 

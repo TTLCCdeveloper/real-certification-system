@@ -43,6 +43,42 @@ export async function requireAdmin() {
   return { session, error: null };
 }
 
+// ─── Diff Helper ─────────────────────────────────────────────────────────────
+
+/**
+ * Compares before/after objects and returns a human-readable list of changes.
+ * e.g. ["name: 'Python Basics' → 'Advanced Python'", "instructor: 'Dr. A' → 'Dr. B'"]
+ */
+export function diffFields<T extends Record<string, unknown>>(
+  before: T,
+  after: Partial<T>,
+  labelMap?: Partial<Record<keyof T, string>>
+): string {
+  const changes: string[] = [];
+
+  for (const key of Object.keys(after) as (keyof T)[]) {
+    const incoming = after[key];
+    if (incoming === undefined) continue;
+
+    const prev = before[key];
+    const label = (labelMap?.[key] as string) ?? String(key).replace(/_/g, " ");
+
+    // Format dates nicely
+    const fmt = (v: unknown) => {
+      if (v instanceof Date) return v.toISOString().split("T")[0];
+      if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v))
+        return v.split("T")[0];
+      return String(v ?? "—");
+    };
+
+    if (fmt(prev) !== fmt(incoming)) {
+      changes.push(`${label}: "${fmt(prev)}" → "${fmt(incoming)}"`);
+    }
+  }
+
+  return changes.length ? changes.join(", ") : "no changes";
+}
+
 // ─── Audit Logging ────────────────────────────────────────────────────────────
 
 export async function writeAuditLog({
