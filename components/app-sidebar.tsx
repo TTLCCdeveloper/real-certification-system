@@ -30,11 +30,11 @@ const navItems = [
     href: "/certificates",
     icon: Award,
   },
-  {
-    label: "Transcripts",
-    href: "/transcripts",
-    icon: ScrollText,
-  },
+//   {
+//     label: "Transcripts",
+//     href: "/transcripts",
+//     icon: ScrollText,
+//   },
   {
     label: "Courses",
     href: "/courses",
