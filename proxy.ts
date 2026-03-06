@@ -6,6 +6,11 @@ const PUBLIC_PATHS = ["/login", "/unauthorized"];
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Redirect root to /certificates
+  if (pathname === "/") {
+    return NextResponse.redirect(new URL("/certificates", request.url));
+  }
+
   // Allow public paths and Next.js internals through
   const isPublic =
     PUBLIC_PATHS.some((p) => pathname.startsWith(p)) ||
