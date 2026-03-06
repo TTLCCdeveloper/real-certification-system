@@ -478,7 +478,7 @@ export function CoursesPanel({ initialCourses }: Props) {
     <div className="flex gap-6 items-start">
 
       {/* ── Left: course list ───────────────────────────────────────────── */}
-      <div className="w-72 shrink-0 flex flex-col gap-2">
+      <div className="w-72 shrink-0 flex flex-col gap-2 sticky top-6">
 
         {/* Add course button */}
         <Button
@@ -530,7 +530,7 @@ export function CoursesPanel({ initialCourses }: Props) {
         )}
 
         {/* Course list */}
-        <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-y-auto max-h-[calc(100vh-140px)]">
           {courses.length === 0 && (
             <p className="px-4 py-6 text-sm text-center text-muted-foreground">No courses yet.</p>
           )}

@@ -11,7 +11,7 @@ function LoginForm() {
   async function handleGoogleSignIn() {
     await signIn.social({
       provider: "google",
-      callbackURL: "/dashboard",
+      callbackURL: "/certificates",
       errorCallbackURL: "/unauthorized",
     });
   }
