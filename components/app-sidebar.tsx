@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
 import {
   Award,
   BookOpen,
   ClipboardList,
   GraduationCap,
+  Moon,
   ScrollText,
+  Sun,
   Users,
 } from "lucide-react";
 import {
@@ -54,6 +57,7 @@ const navItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
   return (
     <Sidebar>
@@ -95,10 +99,18 @@ export function AppSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="border-t border-sidebar-border px-4 py-3">
+      <SidebarFooter className="border-t border-sidebar-border px-4 py-3 flex flex-row items-center justify-between">
         <p className="text-xs text-muted-foreground">
           © {new Date().getFullYear()} HIT / TTLCC
         </p>
+        <button
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground"
+          aria-label="Toggle theme"
+        >
+          <Sun className="h-4 w-4 dark:hidden" />
+          <Moon className="h-4 w-4 hidden dark:block" />
+        </button>
       </SidebarFooter>
 
       <SidebarRail />
