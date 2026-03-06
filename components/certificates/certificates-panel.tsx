@@ -21,7 +21,6 @@ import {
   Download,
   GraduationCap,
   Pencil,
-  Printer,
   Plus,
   Trash2,
   Upload,
@@ -370,15 +369,37 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
     });
   }
 
-  // ── Print stubs (implemented later) ──────────────────────────────────────
+  // ── Download single PDF ───────────────────────────────────────────────────
   function handlePrintOne(cert: CertificateRow) {
-    // TODO: open print preview for a single certificate
-    console.log("Print single", cert.certificate_code);
+    startTransition(async () => {
+      const res = await fetch(`/api/certificates/${cert.id}/generate`);
+      if (!res.ok) { alert("Failed to generate PDF"); return; }
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `${cert.first_names}_${cert.last_name}_${cert.certificate_code.replace(/\//g, "-")}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   }
 
   function handlePrintBulk() {
-    // TODO: open print preview for all certificates in this batch
-    console.log("Print bulk", certificates.map((c) => c.certificate_code));
+    startTransition(async () => {
+      const res = await fetch("/api/certificates/bulk-generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ batchId: batch.id }),
+      });
+      if (!res.ok) { alert("Failed to generate bulk PDF zip"); return; }
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `${batch.batch_code.replace(/\//g, "-")}_certificates.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   }
 
   // ── Download Excel template ───────────────────────────────────────────────
@@ -503,10 +524,10 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
               className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5"
               onClick={handlePrintBulk}
               disabled={certificates.length === 0 || isPending}
-              title="Print all certificates in this batch"
+              title="Download all certificates as ZIP"
             >
-              <Printer className="h-3.5 w-3.5" />
-              Print all
+              <Download className="h-3.5 w-3.5" />
+              Download all
             </Button>
           </div>
           <table className="w-full text-sm">
@@ -579,7 +600,7 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-1">
                             <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-foreground" onClick={() => startEdit(cert)} disabled={isPending}><Pencil className="h-3.5 w-3.5" /></Button>
-                            <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-foreground" onClick={() => handlePrintOne(cert)} disabled={isPending} title="Print this certificate"><Printer className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-foreground" onClick={() => handlePrintOne(cert)} disabled={isPending} title="Download certificate PDF"><Download className="h-3.5 w-3.5" /></Button>
                             <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(cert)} disabled={isPending}><Trash2 className="h-3.5 w-3.5" /></Button>
                           </div>
                         </td>

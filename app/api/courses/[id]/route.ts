@@ -24,6 +24,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
       where: { id },
       include: {
         signatories: true,
+        modules: { orderBy: { order: "asc" } },
         batches: { orderBy: { createdAt: "desc" } },
       },
     });
@@ -43,15 +44,21 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;
     const body = await request.json();
-    const { name, school_of_origin, instructor } = body;
+    const { name, school_of_origin, instructor, cert_type, show_score } = body;
 
     const existing = await prisma.course.findUnique({ where: { id } });
     if (!existing) return notFound("Course not found");
+
+    if (cert_type && cert_type !== "TRAINING_CERTIFICATE" && cert_type !== "CERTIFICATE_OF_ATTENDANCE") {
+      return badRequest("cert_type must be TRAINING_CERTIFICATE or CERTIFICATE_OF_ATTENDANCE");
+    }
 
     const incoming = {
       ...(name && { name }),
       ...(school_of_origin && { school_of_origin }),
       ...(instructor && { instructor }),
+      ...(cert_type !== undefined && { cert_type }),
+      ...(show_score !== undefined && { show_score: Boolean(show_score) }),
     };
 
     const course = await prisma.course.update({ where: { id }, data: incoming });

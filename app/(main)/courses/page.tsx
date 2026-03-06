@@ -8,6 +8,7 @@ export default async function CoursesPage() {
   const courses = await prisma.course.findMany({
     include: {
       signatories: true,
+      modules: { orderBy: { order: "asc" } },
       _count: { select: { batches: true } },
     },
     orderBy: { createdAt: "desc" },
@@ -18,12 +19,20 @@ export default async function CoursesPage() {
     name: c.name,
     school_of_origin: c.school_of_origin,
     instructor: c.instructor,
+    cert_type: c.cert_type as "TRAINING_CERTIFICATE" | "CERTIFICATE_OF_ATTENDANCE",
+    show_score: c.show_score,
     createdAt: c.createdAt.toISOString(),
     signatories: c.signatories.map((s) => ({
       id: s.id,
       title: s.title,
       type: s.type as "COURSE" | "INSTITUTIONAL",
       courseId: s.courseId,
+    })),
+    modules: c.modules.map((m) => ({
+      id: m.id,
+      title: m.title,
+      order: m.order,
+      courseId: m.courseId,
     })),
     _count: { batches: c._count.batches },
   }));

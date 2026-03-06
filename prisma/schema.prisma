@@ -72,10 +72,21 @@ model course {
   name             String
   school_of_origin String
   instructor       String
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  cert_type        CertificateType @default(TRAINING_CERTIFICATE)
+  show_score       Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
   batches          batch[]
+  modules          module[]
   signatories      signatory[]
+}
+
+model module {
+  id       String @id @default(cuid())
+  title    String
+  order    Int
+  courseId String
+  course   course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
 
 model signatory {
@@ -134,4 +145,9 @@ enum Decision {
 enum SignatoryType {
   COURSE
   INSTITUTIONAL
+}
+
+enum CertificateType {
+  TRAINING_CERTIFICATE
+  CERTIFICATE_OF_ATTENDANCE
 }
