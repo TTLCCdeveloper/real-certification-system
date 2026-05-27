@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { generateCertificateCodes } from "@/lib/certificate-code";
 import {
   getRequiredSession,
   writeAuditLog,
@@ -50,28 +51,30 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Get current certificate count for this batch to start sequencing from
-    const existingCount = await prisma.certificate.count({ where: { batchId } });
+    const certificates = await prisma.$transaction(async (tx) => {
+      const certificateCodes = await generateCertificateCodes(tx, rows.length);
+      const createdCertificates = [];
 
-    const certificates = await prisma.$transaction(
-      rows.map((r, i) => {
-        const seq = existingCount + i + 1;
-        const certificate_code = `${batch.batch_code}/${String(seq).padStart(3, "0")}`;
-        return prisma.certificate.create({
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const certificate = await tx.certificate.create({
           data: {
             first_names: r.first_names.trim(),
             last_name: r.last_name.trim(),
             national_id: r.national_id?.trim() || null,
             mark: Number(r.mark),
             decision: r.decision ?? null,
-            certificate_code,
+            certificate_code: certificateCodes[i],
             batchId,
             createdById: session!.user.id,
             updatedById: session!.user.id,
           },
         });
-      })
-    );
+        createdCertificates.push(certificate);
+      }
+
+      return createdCertificates;
+    });
 
     await writeAuditLog({
       action: "CREATE_CERTIFICATE",

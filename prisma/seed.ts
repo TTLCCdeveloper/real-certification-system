@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import { generateCertificateCodes } from "../lib/certificate-code";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
@@ -224,6 +225,8 @@ async function main() {
         },
       });
 
+      const [certificateCode] = await generateCertificateCodes(prisma, 1, new Date("2026-01-13"));
+
       await prisma.certificate.create({
         data: {
           first_names: "Tatenda Brian",
@@ -231,7 +234,7 @@ async function main() {
           national_id: "63-123456T78",
           mark: 82,
           decision: "PASS",
-          certificate_code: `${batch.batch_code}/001`,
+          certificate_code: certificateCode,
           batchId: batch.id,
         },
       });
@@ -249,4 +252,3 @@ main()
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());
-

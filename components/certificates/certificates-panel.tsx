@@ -482,8 +482,6 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
     setBulkRows((prev) => prev.filter((r) => r.key !== key));
   }
 
-  const nextCode = `${batch.batch_code}/${String(certificates.length + 1).padStart(3, "0")}`;
-
   return (
     <div className="flex gap-6 items-start">
 
@@ -628,7 +626,7 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
             <input type="checkbox" checked={requireDecision} onChange={(e) => setRequireDecision(e.target.checked)} className="rounded" />
             Require Pass / Fail decision
           </label>
-          <p className="text-xs text-muted-foreground mt-1">Next code: <span className="font-mono">{nextCode}</span></p>
+          <p className="text-xs text-muted-foreground mt-1">Certificate codes use <span className="font-mono">HITLCyy.MM###</span></p>
         </div>
 
         {/* Mode tabs */}

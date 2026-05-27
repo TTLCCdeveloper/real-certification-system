@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { generateCertificateCodes } from "@/lib/certificate-code";
 import {
   getRequiredSession,
   writeAuditLog,
@@ -50,31 +51,31 @@ export async function POST(request: NextRequest) {
     const batch = await prisma.batch.findUnique({ where: { id: batchId } });
     if (!batch) return badRequest("Batch not found");
 
-    // Auto-generate certificate_code: {batch_code}/{3-digit sequence}
-    const count = await prisma.certificate.count({ where: { batchId } });
-    const certificate_code = `${batch.batch_code}/${String(count + 1).padStart(3, "0")}`;
+    const certificate = await prisma.$transaction(async (tx) => {
+      const [certificate_code] = await generateCertificateCodes(tx, 1);
 
-    const certificate = await prisma.certificate.create({
-      data: {
-        first_names,
-        last_name,
-        national_id: national_id ?? null,
-        mark: Number(mark),
-        decision: decision ?? null,
-        certificate_code,
-        batchId,
-        createdById: session!.user.id, // always from session
-        updatedById: session!.user.id,
-      },
-      include: {
-        batch: { select: { id: true, batch_code: true } },
-        createdBy: { select: { id: true, name: true, email: true } },
-      },
+      return tx.certificate.create({
+        data: {
+          first_names,
+          last_name,
+          national_id: national_id ?? null,
+          mark: Number(mark),
+          decision: decision ?? null,
+          certificate_code,
+          batchId,
+          createdById: session!.user.id, // always from session
+          updatedById: session!.user.id,
+        },
+        include: {
+          batch: { select: { id: true, batch_code: true } },
+          createdBy: { select: { id: true, name: true, email: true } },
+        },
+      });
     });
 
     await writeAuditLog({
       action: "CREATE_CERTIFICATE",
-      description: `Issued certificate "${certificate_code}" to ${first_names} ${last_name}`,
+      description: `Issued certificate "${certificate.certificate_code}" to ${first_names} ${last_name}`,
       actorEmail: session!.user.email,
     });
 
