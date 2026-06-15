@@ -15,6 +15,10 @@ import {
   buildCertificateDocument,
   type CertificateData,
 } from "@/components/certificates/certificate-document";
+import {
+  buildTranscriptDocument,
+  type TranscriptData,
+} from "@/components/certificates/transcript-document";
 
 // ─── Logo resolution ─────────────────────────────────────────────────────────
 // In Next.js the public folder is at <project-root>/public at build time
@@ -79,6 +83,41 @@ export async function renderCertificatePdf(
   return Buffer.from(buffer);
 }
 
+// ─── Render a single transcript to a PDF Buffer ──────────────────────────────
+export async function renderTranscriptPdf(
+  cert: NonNullable<Awaited<ReturnType<typeof fetchCertificateWithRelations>>>
+): Promise<Buffer> {
+  const logoSrc = getLogoBase64();
+
+  const data: TranscriptData = {
+    certificate: {
+      id: cert.id,
+      first_names: cert.first_names,
+      last_name: cert.last_name,
+      national_id: cert.national_id,
+      mark: cert.mark,
+      decision: cert.decision ?? null,
+      certificate_code: cert.certificate_code,
+    },
+    batch: {
+      batch_code: cert.batch.batch_code,
+      start_date: cert.batch.start_date,
+      end_date: cert.batch.end_date,
+    },
+    course: {
+      name: cert.batch.course.name,
+      school_of_origin: cert.batch.course.school_of_origin,
+      instructor: cert.batch.course.instructor,
+    },
+    modules: cert.batch.course.modules,
+    logoSrc,
+  };
+
+  const buffer = await renderToBuffer(buildTranscriptDocument(data));
+
+  return Buffer.from(buffer);
+}
+
 // ─── Safe filename helper ─────────────────────────────────────────────────────
 export function certFilename(cert: { first_names: string; last_name: string; certificate_code: string }): string {
   const name = `${cert.first_names}_${cert.last_name}`
@@ -86,4 +125,12 @@ export function certFilename(cert: { first_names: string; last_name: string; cer
     .replace(/[^a-zA-Z0-9_-]/g, "");
   const code = cert.certificate_code.replace(/\//g, "-");
   return `${name}_${code}.pdf`;
+}
+
+export function transcriptFilename(cert: { first_names: string; last_name: string; certificate_code: string }): string {
+  const name = `${cert.first_names}_${cert.last_name}`
+    .replace(/\s+/g, "_")
+    .replace(/[^a-zA-Z0-9_-]/g, "");
+  const code = cert.certificate_code.replace(/\//g, "-");
+  return `${name}_${code}_transcript.pdf`;
 }

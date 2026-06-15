@@ -22,6 +22,7 @@ import {
   GraduationCap,
   Pencil,
   Plus,
+  ScrollText,
   Trash2,
   Upload,
   User,
@@ -384,6 +385,20 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
     });
   }
 
+  function handlePrintTranscript(cert: CertificateRow) {
+    startTransition(async () => {
+      const res = await fetch(`/api/certificates/${cert.id}/transcript`);
+      if (!res.ok) { alert("Failed to generate transcript"); return; }
+      const blob = await res.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = url;
+      a.download = `${cert.first_names}_${cert.last_name}_${cert.certificate_code.replace(/\//g, "-")}_transcript.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
   function handlePrintBulk() {
     startTransition(async () => {
       const res = await fetch("/api/certificates/bulk-generate", {
@@ -599,6 +614,7 @@ export function CertificatesPanel({ batch, initialCertificates }: Props) {
                           <div className="flex items-center justify-end gap-1">
                             <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-foreground" onClick={() => startEdit(cert)} disabled={isPending}><Pencil className="h-3.5 w-3.5" /></Button>
                             <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-foreground" onClick={() => handlePrintOne(cert)} disabled={isPending} title="Download certificate PDF"><Download className="h-3.5 w-3.5" /></Button>
+                            <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-foreground" onClick={() => handlePrintTranscript(cert)} disabled={isPending} title="Download transcript PDF"><ScrollText className="h-3.5 w-3.5" /></Button>
                             <Button variant="ghost" size="sm" className="h-7 px-1.5 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(cert)} disabled={isPending}><Trash2 className="h-3.5 w-3.5" /></Button>
                           </div>
                         </td>
