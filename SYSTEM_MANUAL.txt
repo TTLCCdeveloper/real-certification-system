@@ -1,0 +1,231 @@
+================================================================================
+ TTLCC CERTIFICATES SYSTEM — USER MANUAL
+ (Technology Transfer, Licensing and Commercialization Center, HIT)
+================================================================================
+
+This manual explains how to use the Certificates System as a MEMBER or as an
+ADMIN. It covers signing in, the main sections of the app, and what each role
+is able to do.
+
+
+--------------------------------------------------------------------------------
+1. SIGNING IN
+--------------------------------------------------------------------------------
+
+1. Open the system in your browser. You will be taken to the Login page.
+2. Click "Sign in with Google" and choose your TTLCC Google account.
+3. Access is restricted: your email must already be registered as a "member"
+   in the system by an Admin BEFORE you can sign in.
+   - If your email has not been added as a member, sign-in will fail.
+   - Contact your system Admin to have your email added (see Section 5,
+     "Users").
+4. Once signed in, you will land on the Certificates page.
+
+There are two roles in the system:
+
+   MEMBER — day-to-day staff who manage certificates and batches.
+   ADMIN  — members with full access, including courses, user management,
+            and audit logs.
+
+Your role is assigned by an Admin and can be changed at any time from the
+Users page.
+
+
+--------------------------------------------------------------------------------
+2. THE APP LAYOUT
+--------------------------------------------------------------------------------
+
+After signing in you'll see a sidebar on the left with the following sections:
+
+   - Certificates   (everyone)
+   - Courses        (everyone can view; only Admins can edit)
+   - Users          (Admins only)
+   - Audit Logs     (Admins only)
+
+At the bottom of the sidebar you can toggle Light/Dark theme. Your name is
+shown in the top bar.
+
+If you try to open a page your role doesn't have access to, you will be
+redirected away from it.
+
+
+--------------------------------------------------------------------------------
+3. CERTIFICATES
+--------------------------------------------------------------------------------
+
+The Certificates page shows a list of "batches" — a batch is one intake/
+cohort of a course (e.g. "WordPress Web Designing — Jan 2026").
+
+3.1 Batches list
+   - Shows the batch code, course name, start/end dates, and the number of
+     certificates in each batch.
+   - Click a batch to open its certificate list.
+
+3.2 Creating a batch (Member & Admin)
+   - Click "New Batch".
+   - Choose the course, set a unique batch code, and set the start/end dates.
+   - The system checks that the batch code is not already used.
+
+3.3 Editing a batch (Member & Admin)
+   - Open the batch and use the edit option to change its code, dates, or
+     course.
+
+3.4 Deleting a batch (Admin only)
+   - Only Admins can delete a batch. Deleting a batch also removes its
+     certificates, so use this with care.
+
+3.5 Inside a batch — Certificates
+   Each batch has a list of certificates (one row per student). For each
+   certificate you can see: certificate code, first names, last name,
+   national ID, mark, and pass/fail decision.
+
+   Adding a certificate (Member & Admin):
+   - Click "Add Certificate" and fill in the student's details.
+   - The certificate code is generated automatically by the system in the
+     format HITLCYY.MMNNN (e.g. HITLC26.06003) — you do not need to type it
+     in yourself.
+
+   Editing a certificate (Member & Admin):
+   - You can update the student's name, national ID, mark, and pass/fail
+     decision at any time. Every change is recorded in the Audit Log.
+
+   Deleting a certificate (Admin only):
+   - Only Admins can permanently delete a certificate record.
+
+3.6 Generating certificate PDFs
+   - From a certificate's row, choose "Generate Certificate" to download a
+     PDF of that student's certificate.
+   - Choose "Generate Transcript" to download a PDF transcript (module list
+     and results) for that student.
+   - Both options are available to Members and Admins.
+
+3.7 Bulk export
+   - From a batch, you can generate PDFs for ALL certificates in that batch
+     (or a selected subset) at once.
+   - The system packages all the generated PDFs into a single ZIP file for
+     download. This is the fastest way to print/issue certificates for an
+     entire intake.
+
+
+--------------------------------------------------------------------------------
+4. COURSES
+--------------------------------------------------------------------------------
+
+The Courses page lists all training courses offered by TTLCC.
+
+4.1 Viewing courses (Member & Admin)
+   - Anyone signed in can view the list of courses, their school of origin,
+     instructor, certificate type, and whether scores are shown on
+     certificates.
+   - Each course also lists its modules (the topics/units taught) and its
+     signatories (the people whose names/titles appear on the certificate,
+     e.g. Dean, Director).
+
+4.2 Managing courses (Admin only)
+   Only Admins can:
+   - Create a new course (name, school of origin, instructor, certificate
+     type, and whether to show the score on certificates).
+   - Edit an existing course's details.
+   - Add, edit, reorder, or remove modules for a course.
+   - Add, edit, or remove signatories for a course.
+
+   Certificate type options:
+   - TRAINING_CERTIFICATE      — a standard training certificate.
+   - CERTIFICATE_OF_ATTENDANCE — a certificate confirming attendance only
+                                  (no pass/fail mark shown).
+
+   Signatory types:
+   - COURSE        — signatory specific to that course (e.g. Dean of the
+                      relevant school).
+   - INSTITUTIONAL — signatory that represents TTLCC as a whole (e.g.
+                      Director, TTLCC).
+
+
+--------------------------------------------------------------------------------
+5. USERS  (Admin only)
+--------------------------------------------------------------------------------
+
+The Users page controls who is allowed to sign in to the system and what
+role they have. Members will not see this page in the sidebar.
+
+5.1 Adding a new user
+   - Click "Add Member" and enter their email address and role
+     (Member or Admin).
+   - The person can then sign in with that email via Google. Until they sign
+     in for the first time, the table will show their status as "not signed
+     in yet".
+
+5.2 Changing a user's role
+   - Use the role control on a user's row to promote them to Admin or demote
+     them to Member.
+   - You cannot remove your own Admin role — another Admin must do this for
+     you, to avoid accidentally locking everyone out of the Users/Audit pages.
+
+5.3 Removing a user
+   - Removing a member revokes their access to sign in to the system.
+   - You cannot remove yourself.
+
+All additions, role changes, and removals are recorded in the Audit Log.
+
+
+--------------------------------------------------------------------------------
+6. AUDIT LOGS  (Admin only)
+--------------------------------------------------------------------------------
+
+The Audit Logs page shows a running history of changes made in the system,
+most recent first. Members will not see this page in the sidebar.
+
+Each entry shows:
+   - What happened (action), e.g. "Added member", "Updated certificate",
+     "Removed member"
+   - A description of the change (often including what changed from/to)
+   - Who made the change (their email)
+   - When it happened
+
+Use the search box to filter the log by action, description, or actor email.
+This page is read-only — entries cannot be edited or deleted.
+
+
+--------------------------------------------------------------------------------
+7. PERMISSIONS SUMMARY
+--------------------------------------------------------------------------------
+
+   Action                                  | Member | Admin
+   ----------------------------------------|--------|-------
+   Sign in (must already be a member)      |   X    |   X
+   View Certificates / Batches             |   X    |   X
+   Create / edit batches                   |   X    |   X
+   Create / edit certificates              |   X    |   X
+   Generate certificate / transcript PDFs  |   X    |   X
+   Bulk-generate PDFs (ZIP)                |   X    |   X
+   Delete a batch                          |        |   X
+   Delete a certificate                    |        |   X
+   View Courses, modules, signatories      |   X    |   X
+   Create / edit Courses                   |        |   X
+   Manage modules & signatories            |        |   X
+   View Users page                         |        |   X
+   Add / remove members, change roles      |        |   X
+   View Audit Logs                         |        |   X
+
+
+--------------------------------------------------------------------------------
+8. TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+- "I can't sign in" — Your email is probably not registered as a member yet.
+  Ask an Admin to add it on the Users page.
+
+- "I was redirected away from a page" — That page is Admin-only and your
+  account is set to the Member role. Ask an Admin to change your role if you
+  believe you need access.
+
+- "The batch code is already in use" — Batch codes must be unique. Choose a
+  different code or check whether the batch already exists.
+
+- "I deleted something by mistake" — Deletions are permanent for batches and
+  certificates. Check the Audit Log to see exactly what was removed and by
+  whom, then re-create the record if needed.
+
+================================================================================
+End of manual.
+================================================================================
